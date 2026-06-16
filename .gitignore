@@ -1,0 +1,10 @@
+/.DS_Store
+/.cache/
+/dist/
+/__pycache__/
+/.pytest_cache/
+*.pyc
+*.pyo
+*.pyd
+*.log
+*.env

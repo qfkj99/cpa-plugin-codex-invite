@@ -1,0 +1,9 @@
+[project]
+name = "codex-invite"
+version = "1.0.0"
+description = "Standalone Python web UI for sending Codex invite emails."
+requires-python = ">=3.10"
+dependencies = []
+
+[tool.pytest.ini_options]
+python_files = ["test_*.py"]

@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Codex Invite</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <main class="app-shell">
+    <section class="workspace">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">Codex Invite</p>
+          <h1>发送邀请</h1>
+        </div>
+        <div class="status-pill" id="emailCount">0 个邮箱</div>
+      </header>
+
+      <form id="inviteForm" class="layout">
+        <section class="panel credentials">
+          <div class="section-title">
+            <h2>CPA 连接</h2>
+            <span>像原版一样从 CPA 读取 Codex 账号</span>
+          </div>
+
+          <label>
+            <span>CPA 地址</span>
+            <input id="cpaOrigin" name="cpa_origin" spellcheck="false" placeholder="http://127.0.0.1:8317">
+          </label>
+
+          <label>
+            <span>CPA 管理密钥</span>
+            <input id="managementKey" name="management_key" type="password" spellcheck="false" autocomplete="off">
+          </label>
+
+          <div class="actions compact-actions">
+            <button id="loadAccountsButton" type="button">加载账号</button>
+            <button id="manualModeButton" type="button" class="secondary">手动 Token</button>
+          </div>
+
+          <label>
+            <span>Codex 账号</span>
+            <select id="accountSelect" name="auth_name">
+              <option value="">未加载账号</option>
+            </select>
+          </label>
+
+          <label>
+            <span>ChatGPT Account ID</span>
+            <input id="accountId" name="account_id" spellcheck="false" placeholder="选择账号后自动填写">
+          </label>
+
+          <div id="manualTokenPanel" class="manual-token" hidden>
+            <label>
+              <span>Access Token</span>
+              <textarea id="accessToken" name="access_token" spellcheck="false" placeholder="没有 CPA 时可手动填写 OAuth access_token"></textarea>
+            </label>
+          </div>
+        </section>
+
+        <section class="panel invite-panel">
+          <div class="section-title">
+            <h2>邀请对象</h2>
+            <span>逗号、空格或换行分隔</span>
+          </div>
+
+          <label>
+            <span>邮箱地址</span>
+            <textarea id="emails" name="emails_text" class="email-box" spellcheck="false" required placeholder="name@example.com&#10;teammate@example.com"></textarea>
+          </label>
+
+          <label>
+            <span>Proxy URL</span>
+            <input id="proxyUrl" name="proxy_url" spellcheck="false" placeholder="选择账号后可自动填写">
+          </label>
+
+          <div class="actions">
+            <button id="sendButton" type="submit">发送邀请</button>
+            <button id="clearButton" type="button" class="secondary">清空结果</button>
+          </div>
+        </section>
+
+        <details class="panel settings">
+          <summary>
+            <span>高级设置</span>
+            <span>接口、Cookie、请求头</span>
+          </summary>
+
+          <div class="settings-grid">
+            <label>
+              <span>Referral Key</span>
+              <input id="referralKey" name="referral_key" value="codex_referral_persistent_invite">
+            </label>
+
+            <label>
+              <span>Base URL</span>
+              <input id="baseUrl" name="base_url" value="https://chatgpt.com">
+            </label>
+
+            <label>
+              <span>Language</span>
+              <input id="language" name="language" value="zh-CN">
+            </label>
+
+            <label>
+              <span>Originator</span>
+              <input id="originator" name="originator" value="Codex Desktop">
+            </label>
+
+            <label>
+              <span>User-Agent</span>
+              <input id="userAgent" name="user_agent" spellcheck="false" value="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/149.0.0.0 Safari/537.36">
+            </label>
+
+            <label>
+              <span>每次最多邮箱数</span>
+              <input id="maxEmails" name="max_emails" type="number" min="1" max="100" value="10">
+            </label>
+
+            <label class="wide-field">
+              <span>Cookie</span>
+              <textarea id="cookie" name="cookie" spellcheck="false" placeholder="可选"></textarea>
+            </label>
+          </div>
+        </details>
+      </form>
+
+      <section class="result-panel" aria-live="polite">
+        <div class="section-title">
+          <h2>结果</h2>
+          <span id="statusText">等待发送</span>
+        </div>
+        <div id="links" class="links"></div>
+        <pre id="result">{}</pre>
+      </section>
+    </section>
+  </main>
+
+  <script src="/app.js"></script>
+</body>
+</html>
