@@ -527,7 +527,7 @@ class InviteHandler(BaseHTTPRequestHandler):
         self.wfile.write(body)
 
 
-def run(host: str = "127.0.0.1", port: int = 8765) -> None:
+def run(host: str = "0.0.0.0", port: int = 8765) -> None:
     server = ThreadingHTTPServer((host, port), InviteHandler)
     print(f"Codex Invite is running at http://{host}:{port}")
     server.serve_forever()
