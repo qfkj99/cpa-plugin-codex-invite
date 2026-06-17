@@ -32,15 +32,44 @@ function setResult(data, isError = false) {
   setStatus(isError ? '请求失败' : '请求完成', isError);
 }
 
+async function readResponse(response) {
+  const text = await response.text();
+  if (!text.trim()) {
+    return {
+      __parseError: true,
+      error: '后端返回了空响应',
+      status: response.status,
+      statusText: response.statusText,
+      raw: text,
+    };
+  }
+
+  try {
+    return JSON.parse(text);
+  } catch (error) {
+    return {
+      __parseError: true,
+      error: '后端返回的不是有效 JSON',
+      detail: error.message || String(error),
+      status: response.status,
+      statusText: response.statusText,
+      raw: text,
+    };
+  }
+}
+
 async function postJSON(url, payload) {
   const response = await fetch(url, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(payload),
   });
-  const data = await response.json();
-  if (!response.ok) {
-    throw new Error(data.error || `HTTP ${response.status}`);
+  const data = await readResponse(response);
+  if (!response.ok || data.__parseError) {
+    const message = data.error || `HTTP ${response.status}`;
+    const error = new Error(message);
+    error.payload = data;
+    throw error;
   }
   return data;
 }
@@ -82,7 +111,7 @@ async function loadAccounts() {
       await fillSelectedAccountDetails();
     }
   } catch (error) {
-    setResult({ error: error.message || String(error) }, true);
+    setResult(error.payload || { error: error.message || String(error) }, true);
   } finally {
     loadAccountsButton.disabled = false;
   }
@@ -112,7 +141,7 @@ async function fillSelectedAccountDetails() {
     }
     setStatus(data.proxy_url ? '账号已加载，代理已自动填写' : '账号已加载');
   } catch (error) {
-    setStatus(error.message || String(error), true);
+    setResult(error.payload || { error: error.message || String(error) }, true);
   }
 }
 
@@ -161,9 +190,9 @@ form.addEventListener('submit', async (event) => {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(readPayload()),
     });
-    const data = await response.json();
+    const data = await readResponse(response);
     renderLinks(data.invites);
-    setResult(data, !response.ok || data.ok === false);
+    setResult(data, !response.ok || data.ok === false || data.__parseError);
   } catch (error) {
     setResult({ error: error.message || String(error) }, true);
   } finally {

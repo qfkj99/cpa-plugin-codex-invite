@@ -4,6 +4,7 @@ import json
 import http.client
 import re
 import ssl
+import traceback
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -499,7 +500,8 @@ class InviteHandler(BaseHTTPRequestHandler):
         except HTTPErrorResponse as exc:
             self.write_json(exc.status, {"error": exc.message})
         except Exception as exc:
-            self.write_json(500, {"error": f"unexpected server error: {exc}"})
+            traceback.print_exc()
+            self.write_json(500, {"error": f"unexpected server error: {exc}", "traceback": traceback.format_exc()})
 
     def log_message(self, fmt: str, *args: Any) -> None:
         print("%s - %s" % (self.address_string(), fmt % args))
